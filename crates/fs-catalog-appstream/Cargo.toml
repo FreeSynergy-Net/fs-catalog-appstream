@@ -17,3 +17,7 @@ fs-lib-appstream = { version = "0.1", registry = "freesynergy" }
 quick-xml = "0.42"
 # The proof is tied to the bytes: `read` measures them.
 sha2 = "0.10"
+
+[dev-dependencies]
+# The shared conformance rules of the contract (test equipment, a feature that is off by default).
+fs-kernel-catalogs = { workspace = true, features = ["conformance"] }

@@ -41,14 +41,17 @@ fn read(format: &AppStreamCollection, bytes: &[u8]) -> Result<Reading, CatalogEr
 
 #[test]
 fn passes_the_shared_conformance_rules() {
+    let mut tampered = CATALOG.to_vec();
+    *tampered.last_mut().unwrap() ^= 1;
     let sample = Sample {
         bytes: CATALOG,
         digest: digest(CATALOG),
+        tampered: &tampered,
         other: digest(b"another file"),
     };
     let report = run_exchange(&AppStreamCollection::new(), &sample);
     assert!(report.failures.is_empty(), "{:?}", report.failures);
-    assert_eq!(report.checked, 2);
+    assert_eq!(report.checked, 3);
 }
 
 #[test]
