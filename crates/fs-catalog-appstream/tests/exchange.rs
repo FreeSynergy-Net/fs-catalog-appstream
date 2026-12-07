@@ -1,10 +1,81 @@
 //! The object against an excerpt of the real catalog and against hostile heads.
 
+use std::fmt::Write;
+
 use fs_catalog_appstream::{AppStreamCollection, HEAD_BYTES};
+use fs_kernel_catalogs::conformance::{Sample, run_exchange};
+use fs_kernel_catalogs::registry::Keyed;
 use fs_kernel_catalogs::software::Offer;
-use fs_kernel_catalogs::{CatalogError, Claims, Entry, Exchange};
+use fs_kernel_catalogs::{
+    CatalogError, Claims, Entry, Exchange, Fetched, Reading, SourceTrust, TrustRefusal, Vouched,
+};
+use fs_kernel_signing::Digest;
+use sha2::{Digest as _, Sha256};
 
 const CATALOG: &[u8] = include_bytes!("data/catalog-excerpt.xml");
+
+/// Stands for the trust object in these tests.
+struct Trust;
+impl Keyed for Trust {
+    fn key(&self) -> &'static str {
+        "test"
+    }
+}
+impl SourceTrust for Trust {
+    fn check(&self, _: &Fetched<'_>) -> Result<Vouched, TrustRefusal> {
+        Err(TrustRefusal::NoRoot)
+    }
+}
+
+fn digest(bytes: &[u8]) -> Digest {
+    let mut hex = String::new();
+    for byte in Sha256::digest(bytes) {
+        write!(hex, "{byte:02x}").unwrap();
+    }
+    Digest::parse(&hex).unwrap()
+}
+
+fn read(format: &AppStreamCollection, bytes: &[u8]) -> Result<Reading, CatalogError> {
+    format.read(bytes, &Vouched::by(&Trust, 1, digest(bytes)))
+}
+
+#[test]
+fn passes_the_shared_conformance_rules() {
+    let sample = Sample {
+        bytes: CATALOG,
+        digest: digest(CATALOG),
+        other: digest(b"another file"),
+    };
+    let report = run_exchange(&AppStreamCollection::new(), &sample);
+    assert!(report.failures.is_empty(), "{:?}", report.failures);
+    assert_eq!(report.checked, 2);
+}
+
+#[test]
+fn what_is_left_out_is_named_with_its_reason() {
+    let xml = br#"<components fs-serial="1">
+<component><id>Not A Name</id></component>
+<component><id>norelease</id></component>
+<component><id>twice</id><releases><release version="26.11_6">
+<artifacts><artifact><location>https://example.org/a</location></artifact></artifacts>
+</release></releases></component>
+<component><id>twice</id><releases><release version="1.0.0"/></releases></component>
+</components>"#;
+    let reading = read(&AppStreamCollection::new(), xml).unwrap();
+    let kept = offers(&reading.entries);
+    assert_eq!(kept.len(), 1);
+    assert_eq!(kept[0].version.as_str(), "26.11_6");
+    let reasons: Vec<&str> = reading.skipped.iter().map(|s| s.reason.as_str()).collect();
+    assert_eq!(
+        reasons,
+        [
+            "the id is not a plain package name",
+            "no release with a usable version",
+            "no usable sha256",
+            "a second component with this id",
+        ]
+    );
+}
 
 fn offers(entries: &[Box<dyn Entry>]) -> Vec<&Offer> {
     entries
@@ -15,7 +86,7 @@ fn offers(entries: &[Box<dyn Entry>]) -> Vec<&Offer> {
 
 #[test]
 fn reads_the_catalog_excerpt_with_one_artifact_list() {
-    let entries = AppStreamCollection::new().read(CATALOG).unwrap();
+    let entries = read(&AppStreamCollection::new(), CATALOG).unwrap().entries;
     let offers = offers(&entries);
     let packages = offers
         .iter()
@@ -47,12 +118,12 @@ fn reads_the_catalog_excerpt_with_one_artifact_list() {
         .find(|o| o.name.as_str() == "fs-tasks")
         .unwrap();
     assert_eq!(tasks.artifacts[0].cell.target.to_string(), "any+any+rpm");
-    // `26.11_6` is not a version of the contract: shown, but without anything to install.
+    // `26.11_6` is not our scheme and is carried as it is.
     let zentinel = offers
         .iter()
         .find(|o| o.name.as_str() == "zentinel")
         .unwrap();
-    assert_eq!(zentinel.artifacts.len(), 0);
+    assert_eq!(zentinel.version.as_str(), "26.11_6");
 }
 
 #[test]
@@ -82,7 +153,7 @@ fn claims_come_from_the_head_alone() {
             expires: None
         })
     );
-    assert!(format.read(broken_body).is_err());
+    assert!(read(&format, broken_body).is_err());
 }
 
 #[test]
@@ -92,7 +163,10 @@ fn a_file_over_the_limit_is_refused_unread() {
         format.claims(CATALOG),
         Err(CatalogError::Format(_))
     ));
-    assert!(matches!(format.read(CATALOG), Err(CatalogError::Format(_))));
+    assert!(matches!(
+        read(&format, CATALOG),
+        Err(CatalogError::Format(_))
+    ));
     let exact = AppStreamCollection::new().with_max_bytes(CATALOG.len());
     assert!(exact.claims(CATALOG).is_ok());
 }
