@@ -18,7 +18,8 @@
 //! without a usable title or with the id of an earlier one; a refused text or language tag; a release without a usable
 //! version; a release date that is a Unix timestamp; a screenshot without an image, an unusable picture hash; a source
 //! artifact or one without sha256, download size, location or usable target; each further value of a repeated custom
-//! key; releases whose order could not be checked (kept, in the order of the file). Not named: markup of long texts (they are flattened to one paragraph), thumbnails, a remote icon without a
+//! key; releases whose order could not be checked (kept, in the order of the file); a release with two files for one
+//! target (refused: listed without files, as is every release behind it, see `several.rs`). Not named: markup of long texts (they are flattened to one paragraph), thumbnails, a remote icon without a
 //! hash, `provides` other than `mediatype`, `extends`, relations and other addresses than the homepage.
 #![deny(missing_docs)]
 
@@ -30,6 +31,7 @@ mod order;
 mod properties;
 mod release;
 mod screenshot;
+mod several;
 mod texts;
 
 pub use collection::{AppStreamCollection, DEFAULT_MAX_BYTES, HEAD_BYTES};

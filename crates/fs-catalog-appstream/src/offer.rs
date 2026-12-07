@@ -4,7 +4,7 @@ use fs_kernel_catalogs::Skipped;
 use fs_kernel_catalogs::software::{Offer, PackageName};
 use fs_lib_appstream::{Component, flat_text};
 
-use crate::{order, properties, release, screenshot, texts};
+use crate::{order, properties, release, screenshot, several, texts};
 
 pub(crate) fn skipped(what: Option<&str>, reason: &str) -> Skipped {
     Skipped {
@@ -41,10 +41,12 @@ pub(crate) fn offer(component: &Component, left_out: &mut Vec<Skipped>) -> Optio
         .iter()
         .filter_map(|r| release::released(&name, component, r, left_out))
         .collect();
-    if !order::newest_first(&mut out.releases) {
+    let ordered = order::newest_first(&mut out.releases);
+    if !ordered {
         let why = "release order not checked: the releases stay as the file lists them";
         left_out.push(skipped(Some(id), why));
     }
+    several::withhold(id, component, &mut out.releases, ordered, left_out);
     out.screenshots = component
         .screenshots
         .iter()

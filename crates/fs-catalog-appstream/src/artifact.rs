@@ -10,7 +10,7 @@ use fs_lib_appstream::{Artifact as Written, Custom};
 
 /// `platform` (`x86_64-linux-gnu`: architecture, then toolchain; absent: `any`) plus the format (`fs-format` on the
 /// artifact, else the component's `fs:format`, else `tar.gz`; a `.` is written `-`).
-fn target(custom: &Custom, written: &Written) -> Option<TargetId> {
+pub(crate) fn target(custom: &Custom, written: &Written) -> Option<TargetId> {
     let (arch, toolchain) = match written.platform.as_deref() {
         None => ("any", "any"),
         Some(platform) => platform.split_once('-')?,

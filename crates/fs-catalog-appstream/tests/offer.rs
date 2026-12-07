@@ -73,7 +73,7 @@ fn what_is_left_out_is_named_with_its_reason() {
 <component><id>twice</id><name>Twice</name><releases>
 <release version="1.0" timestamp="1795718494">
 <artifacts><artifact><location>https://example.org/a</location></artifact>
-<artifact><location>https://example.org/b</location>
+<artifact platform="x86_64-linux-gnu"><location>https://example.org/b</location>
 <checksum type="sha256">fadef4b08f16a056e2eac74ceae26baa04ed7f197a5dc6b8f52cbeca844d2fe7</checksum>
 </artifact></artifacts></release>
 <release/></releases>
