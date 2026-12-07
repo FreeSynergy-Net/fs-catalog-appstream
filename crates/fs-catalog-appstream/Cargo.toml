@@ -1,0 +1,17 @@
+[package]
+name = "fs-catalog-appstream"
+description = "FreeSynergy: the AppStream collection as an exchange format of the software catalog (`Exchange` of fs-kernel-catalogs)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+fs-kernel-catalogs.workspace = true
+fs-kernel-signing.workspace = true
+fs-lib-appstream = { version = "0.1", registry = "freesynergy" }
+# Only to find the end of the root start tag in `claims` (fs-lib-appstream 0.1 can only parse whole files).
+quick-xml = "0.42"
