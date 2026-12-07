@@ -2,8 +2,8 @@
 //! packager part of the target; no format is known here, so a new one needs no change.
 
 use fs_kernel_catalogs::software::{
-    Arch, Artifact, Cell, DestinationId, Mirror, MirrorState, PackageName, PackagerId,
-    SignatureRef, TargetId, ToolchainId, Version,
+    Arch, Artifact, Cell, DestinationId, Mirror, MirrorState, PackageName, PackagerId, Release,
+    SignatureRef, TargetId, ToolchainId,
 };
 use fs_kernel_signing::{Digest, SignatureKind};
 use fs_lib_appstream::{Artifact as Written, Custom};
@@ -44,26 +44,39 @@ fn signature(custom: &Custom, written: &Written) -> Option<SignatureRef> {
     })
 }
 
-/// `None` for a source artifact and for one without sha256, download size, location or usable target.
+/// The reason why not, for a source artifact and for one without location, sha256, download size or usable target.
 pub(crate) fn artifact(
     package: &PackageName,
-    version: Version,
+    version: &Release,
     custom: &Custom,
     written: &Written,
-) -> Option<Artifact> {
-    if written.kind.as_deref() == Some("source") || written.locations.is_empty() {
-        return None;
+) -> Result<Artifact, &'static str> {
+    if written.kind.as_deref() == Some("source") {
+        return Err("source artifact");
     }
-    let sha256 = written.checksums.iter().find(|c| c.kind == "sha256")?;
-    let size = written.sizes.iter().find(|s| s.kind == "download")?;
-    Some(Artifact {
+    if written.locations.is_empty() {
+        return Err("no location");
+    }
+    let digest = written
+        .checksums
+        .iter()
+        .find(|c| c.kind == "sha256")
+        .and_then(|c| Digest::parse(&c.value).ok())
+        .ok_or("no usable sha256")?;
+    let size = written
+        .sizes
+        .iter()
+        .find(|s| s.kind == "download")
+        .and_then(|s| s.bytes)
+        .ok_or("no download size")?;
+    Ok(Artifact {
         cell: Cell {
             package: package.clone(),
-            version,
-            target: target(custom, written)?,
+            version: version.clone(),
+            target: target(custom, written).ok_or("no usable target")?,
         },
-        digest: Digest::parse(&sha256.value).ok()?,
-        size: size.bytes?,
+        digest,
+        size,
         signature: signature(custom, written),
         mirrors: written
             .locations

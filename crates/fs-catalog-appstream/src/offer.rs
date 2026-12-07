@@ -2,8 +2,9 @@
 
 use std::collections::BTreeMap;
 
-use fs_kernel_catalogs::software::{Offer, PackageName, Version};
-use fs_lib_appstream::{Component, Translated, flat_text};
+use fs_kernel_catalogs::Skipped;
+use fs_kernel_catalogs::software::{Artifact, Offer, PackageName, Release, Version};
+use fs_lib_appstream::{Component, Release as Written, Translated, flat_text};
 
 use crate::artifact;
 
@@ -49,23 +50,72 @@ fn properties(component: &Component) -> BTreeMap<String, String> {
     out
 }
 
-/// `None` when the id is not a plain package name.
-pub(crate) fn offer(component: &Component) -> Option<Offer> {
-    let name = PackageName::new(&component.id)?;
-    let newest = component
+pub(crate) fn skipped(what: Option<&str>, reason: &str) -> Skipped {
+    Skipped {
+        what: what.map(str::to_owned),
+        reason: reason.to_owned(),
+    }
+}
+
+/// One release with its usable artifacts; what is not usable goes into `left_out`.
+fn release(
+    name: &PackageName,
+    component: &Component,
+    written: &Written,
+    left_out: &mut Vec<Skipped>,
+) -> Option<(Release, Vec<Artifact>)> {
+    let Some(version) = written.version.as_deref().and_then(Release::new) else {
+        left_out.push(skipped(
+            Some(name.as_str()),
+            "a release without a usable version",
+        ));
+        return None;
+    };
+    let artifacts = written
+        .artifacts
+        .iter()
+        .filter_map(|a| {
+            artifact::artifact(name, &version, &component.custom, a)
+                .map_err(|why| {
+                    let at = a.locations.first().map_or(name.as_str(), String::as_str);
+                    left_out.push(skipped(Some(at), why));
+                })
+                .ok()
+        })
+        .collect();
+    Some((version, artifacts))
+}
+
+/// The newest of the releases. By our own scheme when all of them are in it; otherwise the first listed (`AppStream`
+/// lists the newest first). Comparing other schemes is the job of the `VersionOrder` object, which does not exist yet.
+fn newest(mut releases: Vec<(Release, Vec<Artifact>)>) -> Option<(Release, Vec<Artifact>)> {
+    let strict: Option<Vec<Version>> = releases.iter().map(|(r, _)| r.strict()).collect();
+    let at = strict
+        .and_then(|all| (0..all.len()).max_by_key(|i| all[*i]))
+        .unwrap_or(0);
+    (at < releases.len()).then(|| releases.swap_remove(at))
+}
+
+/// `None` (with the reason in `left_out`) when the id is not a plain package name or no release has a usable version.
+pub(crate) fn offer(component: &Component, left_out: &mut Vec<Skipped>) -> Option<Offer> {
+    let Some(name) = PackageName::new(&component.id) else {
+        let id = Some(component.id.as_str()).filter(|id| !id.is_empty());
+        left_out.push(skipped(id, "the id is not a plain package name"));
+        return None;
+    };
+    let (with, without): (Vec<_>, Vec<_>) = component
         .releases
         .iter()
-        .filter_map(|release| {
-            let version = Version::parse(release.version.as_deref()?)?;
-            let artifacts: Vec<_> = release
-                .artifacts
-                .iter()
-                .filter_map(|a| artifact::artifact(&name, version, &component.custom, a))
-                .collect();
-            (!artifacts.is_empty()).then_some((version, artifacts))
-        })
-        .max_by_key(|(version, _)| *version);
-    let (version, artifacts) = newest.unwrap_or((Version::new(0, 0, 0), Vec::new()));
+        .filter_map(|r| release(&name, component, r, left_out))
+        .partition(|(_, artifacts)| !artifacts.is_empty());
+    // Newest release that has an artifact; when none has one, the newest at all, with nothing to install.
+    let Some((version, artifacts)) = newest(with).or_else(|| newest(without)) else {
+        left_out.push(skipped(
+            Some(name.as_str()),
+            "no release with a usable version",
+        ));
+        return None;
+    };
     Some(Offer {
         title: text(&component.name).to_owned(),
         summary: text(&component.summary).to_owned(),
