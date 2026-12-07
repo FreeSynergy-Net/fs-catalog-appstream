@@ -77,6 +77,11 @@ pub(crate) fn artifact(
         },
         digest,
         size,
+        installed_size: written
+            .sizes
+            .iter()
+            .find(|s| s.kind == "installed")
+            .and_then(|s| s.bytes),
         signature: signature(custom, written),
         mirrors: written
             .locations

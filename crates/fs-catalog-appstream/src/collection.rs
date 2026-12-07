@@ -93,6 +93,11 @@ impl Exchange for AppStreamCollection {
             .map_err(|e| CatalogError::Format(e.message))?;
         let mut ids = BTreeSet::new();
         let mut reading = Reading::new();
+        for error in &collection.errors {
+            reading
+                .skipped
+                .push(offer::skipped(error.id.as_deref(), &error.message));
+        }
         for component in &collection.components {
             let Some(found) = offer::offer(component, &mut reading.skipped) else {
                 continue;
