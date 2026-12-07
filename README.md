@@ -3,7 +3,7 @@
 The freedesktop AppStream collection (`catalog.xml`) as one exchange format of the software catalog: object `AppStreamCollection`, which implements `Exchange` of `fs-kernel-catalogs` and reads the XML through `fs-lib-appstream`.
 
 - `claims(bytes)`: serial and expiry only, the only call for bytes nobody has vouched for. Size limit (8 MiB, settable), only the root start tag within the first 4 KiB is looked at.
-- `read(bytes, vouched)`: the entries as `Offer`s (texts in every language, every release with its artifacts, numbered versions newest first, any other list in the order of the file and named as left unchecked, target = platform + format; screenshots, media types, sizes), and what was left out with its reason. A release with two files for one target is refused: it and every release behind it are listed without files. It refuses bytes the proof was not given for. A version is carried as the publisher wrote it.
+- `read(bytes, vouched)`: the entries as `Offer`s (texts in every language, every release with its artifacts, numbered versions newest first, any other list in the order of the file and named as left unchecked, target = platform + format; screenshots, media types, sizes), and what was left out with its reason. A target with two files in one release is refused: it leaves that release and every release behind it (unchecked order: all of them), the other targets stay, and each one withheld is named. It refuses bytes the proof was not given for. A version is carried as the publisher wrote it.
 - `write`: not offered (`NotWritable`), there is no writer yet.
 
 What is not carried over is listed in the crate docs. No network, no signature check, no decision about what is installable.

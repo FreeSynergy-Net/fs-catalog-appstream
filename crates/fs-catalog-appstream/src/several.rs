@@ -1,22 +1,23 @@
-//! Pattern: Adapter – a release that lists two files for one target cannot be said in the contract (a cell holds one
-//! file, and the first one would be taken silently). It is refused here and named.
+//! Pattern: Adapter – two files for one target in one release cannot be said in the contract (a cell holds one file,
+//! and the first one would be taken silently). That target is refused here and named.
 //!
-//! Refused means: it stays listed, without files. Every release behind it loses its files too, so that no machine is
-//! quietly given an older release in place of the refused one; in a list whose order could not be checked nobody
-//! knows what is older, so all releases lose them.
+//! Refused means: the target leaves that release, which stays listed with its other targets. It leaves every release
+//! behind it too, so that no machine is quietly given an older file in place of the refused one; in a list whose
+//! order could not be checked nobody knows what is older, so it leaves all releases. Every (release, target) withheld
+//! is named.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use fs_kernel_catalogs::Skipped;
-use fs_kernel_catalogs::software::Released;
+use fs_kernel_catalogs::software::{Released, TargetId};
 use fs_lib_appstream::Component;
 
 use crate::artifact;
 use crate::offer::skipped;
 
-/// The versions of which one target is listed twice. Counted over everything the file writes (but source artifacts),
+/// The (version, target) pairs listed twice. Counted over everything the file writes (but source artifacts),
 /// also over files that are left out for another reason, and over two `<release>` elements of one version.
-fn doubled(component: &Component) -> BTreeSet<&str> {
+fn doubled(component: &Component) -> BTreeSet<(&str, TargetId)> {
     let mut seen = BTreeSet::new();
     let mut doubled = BTreeSet::new();
     for release in &component.releases {
@@ -28,9 +29,9 @@ fn doubled(component: &Component) -> BTreeSet<&str> {
                 continue;
             }
             if let Some(target) = artifact::target(&component.custom, written)
-                && !seen.insert((version, target))
+                && !seen.insert((version, target.clone()))
             {
-                doubled.insert(version);
+                doubled.insert((version, target));
             }
         }
     }
@@ -46,31 +47,29 @@ pub(crate) fn withhold(
     left_out: &mut Vec<Skipped>,
 ) {
     let doubled = doubled(component);
-    let Some(first) = releases
-        .iter()
-        .position(|r| doubled.contains(r.version.as_str()))
-    else {
-        return;
-    };
-    for release in releases
-        .iter()
-        .filter(|r| doubled.contains(r.version.as_str()))
-    {
-        let why = format!(
-            "release {}: several files for one target, the release is refused",
-            release.version
-        );
-        left_out.push(skipped(Some(id), &why));
+    // Per refused target: the first place in the list it is taken away from.
+    let mut from = BTreeMap::new();
+    for (version, target) in &doubled {
+        let Some(found) = releases.iter().position(|r| r.version.as_str() == *version) else {
+            continue;
+        };
+        let found = if ordered { found } else { 0 };
+        let first = from.entry(target).or_insert(found);
+        *first = found.min(*first);
     }
-    let from = if ordered { first } else { 0 };
-    for release in &mut releases[from..] {
-        if !release.artifacts.is_empty() && !doubled.contains(release.version.as_str()) {
-            let why = format!(
-                "release {}: files withheld, it may be older than a refused release",
-                release.version
-            );
+    for (place, release) in releases.iter_mut().enumerate() {
+        for (&target, _) in from.iter().filter(|(_, first)| **first <= place) {
+            let had = release.artifacts.len();
+            release.artifacts.retain(|a| a.cell.target != *target);
+            let why = if doubled.contains(&(release.version.as_str(), target.clone())) {
+                "several files, the target is refused"
+            } else if release.artifacts.len() < had {
+                "file withheld, it may be older than a refused one"
+            } else {
+                continue;
+            };
+            let why = format!("release {}, target {target}: {why}", release.version);
             left_out.push(skipped(Some(id), &why));
         }
-        release.artifacts.clear();
     }
 }

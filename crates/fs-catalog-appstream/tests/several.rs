@@ -1,4 +1,4 @@
-//! A release with two files for one target is refused and named; the first one is never taken silently.
+//! Two files for one target: that target is refused and named; the first file is never taken silently.
 
 mod common;
 
@@ -36,12 +36,23 @@ fn reading(releases: &[String]) -> Reading {
     read(&AppStreamCollection::new(), xml.as_bytes()).unwrap()
 }
 
-/// Version and number of files of every release.
-fn files(reading: &Reading) -> Vec<(&str, usize)> {
+fn tar() -> String {
+    file("x86_64-linux-gnu", "tar.gz")
+}
+
+fn deb() -> String {
+    file("x86_64-linux-gnu", "deb")
+}
+
+/// Version and the formats of the files of every release.
+fn files(reading: &Reading) -> Vec<(&str, Vec<&str>)> {
     offers(&reading.entries)[0]
         .releases
         .iter()
-        .map(|r| (r.version.as_str(), r.artifacts.len()))
+        .map(|r| {
+            let formats = r.artifacts.iter().map(|a| a.cell.target.packager.as_str());
+            (r.version.as_str(), formats.collect())
+        })
         .collect()
 }
 
@@ -49,19 +60,63 @@ fn reasons(reading: &Reading) -> Vec<&str> {
     reading.skipped.iter().map(|s| s.reason.as_str()).collect()
 }
 
+const RPM: &str = "linux-gnu+x86_64+rpm";
+const DEB: &str = "linux-gnu+x86_64+deb";
+
+fn refused(version: &str, target: &str) -> String {
+    format!("release {version}, target {target}: several files, the target is refused")
+}
+
+fn withheld(version: &str, target: &str) -> String {
+    format!("release {version}, target {target}: file withheld, it may be older than a refused one")
+}
+
 #[test]
-fn two_files_for_one_target_refuse_the_release_and_nothing_older_takes_its_place() {
+fn a_doubled_target_leaves_that_release_and_every_one_behind_it_and_nothing_else() {
     let reading = reading(&[
         release("3.0", &[rpm()]),
-        release("2.0", &[rpm(), file("x86_64-linux-gnu", "tar.gz"), rpm()]),
-        release("1.0", &[rpm()]),
+        release("2.0", &[rpm(), tar(), rpm()]),
+        release("1.0", &[rpm(), tar()]),
+        release("0.9", &[tar()]),
     ]);
-    assert_eq!(files(&reading), [("3.0", 1), ("2.0", 0), ("1.0", 0)]);
+    assert_eq!(
+        files(&reading),
+        [
+            ("3.0", vec!["rpm"]),
+            ("2.0", vec!["tar-gz"]),
+            ("1.0", vec!["tar-gz"]),
+            ("0.9", vec!["tar-gz"]),
+        ]
+    );
+    assert_eq!(
+        reasons(&reading),
+        [refused("2.0", RPM), withheld("1.0", RPM)]
+    );
+}
+
+#[test]
+fn every_doubled_target_starts_at_its_newest_doubled_release() {
+    let reading = reading(&[
+        release("1.0", &[rpm(), rpm(), deb()]),
+        release("3.0", &[rpm(), rpm(), deb(), tar()]),
+        release("2.0", &[rpm(), deb(), deb()]),
+    ]);
+    assert_eq!(
+        files(&reading),
+        [
+            ("3.0", vec!["deb", "tar-gz"]),
+            ("2.0", vec![]),
+            ("1.0", vec![]),
+        ]
+    );
     assert_eq!(
         reasons(&reading),
         [
-            "release 2.0: several files for one target, the release is refused",
-            "release 1.0: files withheld, it may be older than a refused release",
+            refused("3.0", RPM),
+            refused("2.0", DEB),
+            withheld("2.0", RPM),
+            withheld("1.0", DEB),
+            refused("1.0", RPM),
         ]
     );
 }
@@ -71,23 +126,40 @@ fn a_second_file_that_is_unusable_still_counts() {
     let broken = "<artifact fs-format=\"rpm\" platform=\"x86_64-linux-gnu\">\
                   <location>https://example.org/g</location></artifact>"
         .to_owned();
-    let reading = reading(&[release("1.0", &[rpm(), broken])]);
-    assert_eq!(files(&reading), [("1.0", 0)]);
+    let reading = reading(&[release("1.0", &[rpm(), broken, tar()])]);
+    assert_eq!(files(&reading), [("1.0", vec!["tar-gz"])]);
+    assert!(reasons(&reading).contains(&refused("1.0", RPM).as_str()));
 }
 
 #[test]
 fn one_version_written_twice_is_one_release() {
-    let reading = reading(&[release("1.0", &[rpm()]), release("1.0", &[rpm()])]);
-    assert_eq!(files(&reading), [("1.0", 0), ("1.0", 0)]);
+    let reading = reading(&[release("1.0", &[rpm()]), release("1.0", &[rpm(), tar()])]);
+    assert_eq!(files(&reading), [("1.0", vec![]), ("1.0", vec!["tar-gz"])]);
+    assert_eq!(
+        reasons(&reading),
+        [refused("1.0", RPM), refused("1.0", RPM)]
+    );
 }
 
 #[test]
-fn in_an_unchecked_order_no_release_keeps_its_files() {
+fn in_an_unchecked_order_the_doubled_target_leaves_every_release() {
     let reading = reading(&[
-        release("2.0~rc1", &[rpm()]),
+        release("2.0~rc1", &[rpm(), tar()]),
         release("1.0", &[rpm(), rpm()]),
+        release("0.9", &[deb()]),
     ]);
-    assert_eq!(files(&reading), [("2.0~rc1", 0), ("1.0", 0)]);
+    assert_eq!(
+        files(&reading),
+        [
+            ("2.0~rc1", vec!["tar-gz"]),
+            ("1.0", vec![]),
+            ("0.9", vec!["deb"]),
+        ]
+    );
+    assert_eq!(
+        reasons(&reading)[1..],
+        [withheld("2.0~rc1", RPM), refused("1.0", RPM)]
+    );
 }
 
 #[test]
@@ -104,6 +176,6 @@ fn different_targets_and_a_source_artifact_are_not_several() {
             source,
         ],
     )]);
-    assert_eq!(files(&reading), [("1.0", 3)]);
+    assert_eq!(files(&reading), [("1.0", vec!["rpm", "rpm", "deb"])]);
     assert_eq!(reasons(&reading), ["source artifact"]);
 }
