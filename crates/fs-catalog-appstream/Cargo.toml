@@ -17,6 +17,8 @@ fs-lib-appstream = { version = "0.1", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 # Only to find the end of the root start tag in `claims` (fs-lib-appstream 0.1 can only parse whole files).
 quick-xml = "0.42"
+# Compares numbered versions (see `order.rs`: only where its rule and the one of AppStream agree).
+rpm-version = "=0.5.2"
 # The proof is tied to the bytes: `read` measures them.
 sha2 = "0.10"
 

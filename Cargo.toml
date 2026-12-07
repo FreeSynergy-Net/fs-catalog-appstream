@@ -12,5 +12,5 @@ rust-version = "1.89"
 
 # The contract crates, pinned to main of fs-kernel-interfaces (all at the same rev: one copy of each in the graph).
 [workspace.dependencies]
-fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "900b8ba4aa71c0f8132caa6a8d5d04f5c478bc3c" }
-fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "900b8ba4aa71c0f8132caa6a8d5d04f5c478bc3c" }
+fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "1c94220ff0f31f8d685a38351bb29e4589a649ba" }
+fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "1c94220ff0f31f8d685a38351bb29e4589a649ba" }

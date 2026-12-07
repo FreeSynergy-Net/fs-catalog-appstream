@@ -10,7 +10,7 @@
 //!
 //! # What is carried
 //! Title, summary, description, release notes and captions in every language of the file, each through the checked
-//! types of `fs-types`; every release (in the order of the file, see `offer.rs`) with its artifacts; screenshots,
+//! types of `fs-types`; every release (newest first, see `order.rs`) with its artifacts; screenshots,
 //! media types, download and installed size. A component without a release is an offer.
 //!
 //! # What is left out
@@ -18,7 +18,7 @@
 //! without a usable title or with the id of an earlier one; a refused text or language tag; a release without a usable
 //! version; a release date that is a Unix timestamp; a screenshot without an image, an unusable picture hash; a source
 //! artifact or one without sha256, download size, location or usable target; each further value of a repeated custom
-//! key. Not named: markup of long texts (they are flattened to one paragraph), thumbnails, a remote icon without a
+//! key; releases whose order could not be checked (kept, in the order of the file). Not named: markup of long texts (they are flattened to one paragraph), thumbnails, a remote icon without a
 //! hash, `provides` other than `mediatype`, `extends`, relations and other addresses than the homepage.
 #![deny(missing_docs)]
 
@@ -26,6 +26,7 @@ mod artifact;
 mod claims;
 mod collection;
 mod offer;
+mod order;
 mod properties;
 mod release;
 mod screenshot;

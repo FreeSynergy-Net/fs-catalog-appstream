@@ -121,12 +121,12 @@ fn releases_pictures_provides_and_sizes_are_carried_as_written() {
     let offers = offers(&reading.entries);
     assert_eq!(offers[0].releases, []);
     let full = offers[1];
-    // The order of the file, not sorted by version.
+    // Newest first, although the file lists the older one first.
     let versions: Vec<&str> = full.releases.iter().map(|r| r.version.as_str()).collect();
-    assert_eq!(versions, ["1.0", "2.0"]);
-    assert!(full.releases[1].development);
-    assert!(!full.releases[1].notes.is_empty());
-    assert_eq!(full.releases[1].artifacts[0].installed_size, Some(30));
+    assert_eq!(versions, ["2.0", "1.0"]);
+    assert!(full.releases[0].development);
+    assert!(!full.releases[0].notes.is_empty());
+    assert_eq!(full.releases[0].artifacts[0].installed_size, Some(30));
     let description = full.description.pick(&[]).unwrap().canonical();
     assert_eq!(description, "One Two");
     let shot = &full.screenshots[0];
