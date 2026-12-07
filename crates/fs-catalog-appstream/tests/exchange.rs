@@ -1,43 +1,11 @@
 //! The object against an excerpt of the real catalog and against hostile heads.
 
-use std::fmt::Write;
+mod common;
 
+use common::{CATALOG, digest, offers, read};
 use fs_catalog_appstream::{AppStreamCollection, HEAD_BYTES};
 use fs_kernel_catalogs::conformance::{Sample, run_exchange};
-use fs_kernel_catalogs::registry::Keyed;
-use fs_kernel_catalogs::software::Offer;
-use fs_kernel_catalogs::{
-    CatalogError, Claims, Entry, Exchange, Fetched, Reading, SourceTrust, TrustRefusal, Vouched,
-};
-use fs_kernel_signing::Digest;
-use sha2::{Digest as _, Sha256};
-
-const CATALOG: &[u8] = include_bytes!("data/catalog-excerpt.xml");
-
-/// Stands for the trust object in these tests.
-struct Trust;
-impl Keyed for Trust {
-    fn key(&self) -> &'static str {
-        "test"
-    }
-}
-impl SourceTrust for Trust {
-    fn check(&self, _: &Fetched<'_>) -> Result<Vouched, TrustRefusal> {
-        Err(TrustRefusal::NoRoot)
-    }
-}
-
-fn digest(bytes: &[u8]) -> Digest {
-    let mut hex = String::new();
-    for byte in Sha256::digest(bytes) {
-        write!(hex, "{byte:02x}").unwrap();
-    }
-    Digest::parse(&hex).unwrap()
-}
-
-fn read(format: &AppStreamCollection, bytes: &[u8]) -> Result<Reading, CatalogError> {
-    format.read(bytes, &Vouched::by(&Trust, 1, digest(bytes)))
-}
+use fs_kernel_catalogs::{CatalogError, Claims, Entry, Exchange};
 
 #[test]
 fn passes_the_shared_conformance_rules() {
@@ -55,49 +23,16 @@ fn passes_the_shared_conformance_rules() {
 }
 
 #[test]
-fn what_is_left_out_is_named_with_its_reason() {
-    let xml = br#"<components fs-serial="1">
-<component><id>Not A Name</id></component>
-<component><id>norelease</id></component>
-<component><id>twice</id><releases><release version="26.11_6">
-<artifacts><artifact><location>https://example.org/a</location></artifact></artifacts>
-</release></releases></component>
-<component><id>twice</id><releases><release version="1.0.0"/></releases></component>
-</components>"#;
-    let reading = read(&AppStreamCollection::new(), xml).unwrap();
-    let kept = offers(&reading.entries);
-    assert_eq!(kept.len(), 1);
-    assert_eq!(kept[0].version.as_str(), "26.11_6");
-    let reasons: Vec<&str> = reading.skipped.iter().map(|s| s.reason.as_str()).collect();
-    assert_eq!(
-        reasons,
-        [
-            "the id is not a plain package name",
-            "no release with a usable version",
-            "no usable sha256",
-            "a second component with this id",
-        ]
-    );
-}
-
-fn offers(entries: &[Box<dyn Entry>]) -> Vec<&Offer> {
-    entries
-        .iter()
-        .map(|e| e.as_any().downcast_ref::<Offer>().unwrap())
-        .collect()
-}
-
-#[test]
-fn reads_the_catalog_excerpt_with_one_artifact_list() {
+fn reads_the_catalog_excerpt_with_one_artifact_list_per_release() {
     let entries = read(&AppStreamCollection::new(), CATALOG).unwrap().entries;
     let offers = offers(&entries);
-    let packages = offers
-        .iter()
-        .find(|o| o.name.as_str() == "fs-packages")
-        .unwrap();
-    assert_eq!(packages.version.to_string(), "0.0.22");
+    let find = |name: &str| *offers.iter().find(|o| o.name.as_str() == name).unwrap();
+    let packages = find("fs-packages");
+    let newest = packages.newest().unwrap();
+    assert_eq!(newest.version.to_string(), "0.0.22");
+    assert_eq!(newest.date.as_deref(), Some("2026-11-17"));
     assert_eq!(packages.property("fs:kind").as_deref(), Some("program"));
-    let targets: Vec<String> = packages
+    let targets: Vec<String> = newest
         .artifacts
         .iter()
         .map(|a| a.cell.target.to_string())
@@ -112,20 +47,14 @@ fn reads_the_catalog_excerpt_with_one_artifact_list() {
             "linux-gnu+aarch64+deb",
         ]
     );
-    for a in &packages.artifacts {
+    for a in &newest.artifacts {
         let url = a.signature.as_ref().unwrap().url.clone().unwrap();
         assert_eq!(url, format!("{}.asc", a.mirrors[0].url));
     }
-    let tasks = offers
-        .iter()
-        .find(|o| o.name.as_str() == "fs-tasks")
-        .unwrap();
+    let tasks = find("fs-tasks").newest().unwrap();
     assert_eq!(tasks.artifacts[0].cell.target.to_string(), "any+any+rpm");
     // `26.11_6` is not our scheme and is carried as it is.
-    let zentinel = offers
-        .iter()
-        .find(|o| o.name.as_str() == "zentinel")
-        .unwrap();
+    let zentinel = find("zentinel").newest().unwrap();
     assert_eq!(zentinel.version.as_str(), "26.11_6");
 }
 

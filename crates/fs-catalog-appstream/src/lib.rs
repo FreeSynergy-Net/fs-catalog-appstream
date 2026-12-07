@@ -8,16 +8,27 @@
 //! `Exchange::claims` is the ONLY call for bytes nobody has vouched for. Hand its result to the trust objects;
 //! `Exchange::read` takes their `Vouched` and refuses (`NotVouched`) bytes with another SHA-256.
 //!
+//! # What is carried
+//! Title, summary, description, release notes and captions in every language of the file, each through the checked
+//! types of `fs-types`; every release (in the order of the file, see `offer.rs`) with its artifacts; screenshots,
+//! media types, download and installed size. A component without a release is an offer.
+//!
 //! # What is left out
-//! A component whose id is not a plain package name, a second component with the same id, a component without a usable
-//! version, a release without one, and a source artifact or one without sha256, download size, location or usable
-//! target: each is named with its reason in `Reading::skipped`. Texts are kept in one language (without `xml:lang`,
-//! else `en`, else the first); a remote icon without a hash is not carried.
+//! Named with its reason in `Reading::skipped`: a component without id, with an id that is not a plain package name,
+//! without a usable title or with the id of an earlier one; a refused text or language tag; a release without a usable
+//! version; a release date that is a Unix timestamp; a screenshot without an image, an unusable picture hash; a source
+//! artifact or one without sha256, download size, location or usable target; each further value of a repeated custom
+//! key. Not named: markup of long texts (they are flattened to one paragraph), thumbnails, a remote icon without a
+//! hash, `provides` other than `mediatype`, `extends`, relations and other addresses than the homepage.
 #![deny(missing_docs)]
 
 mod artifact;
 mod claims;
 mod collection;
 mod offer;
+mod properties;
+mod release;
+mod screenshot;
+mod texts;
 
 pub use collection::{AppStreamCollection, DEFAULT_MAX_BYTES, HEAD_BYTES};
