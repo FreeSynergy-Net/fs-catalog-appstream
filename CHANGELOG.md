@@ -6,6 +6,7 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### English
 
+- Contract: fs-kernel-interfaces 14ae29a3 (0.6.0). Pin only, no code change.
 - First version: `AppStreamCollection`, the `Exchange` object `appstream-collection` of the kind `software`. Reads an AppStream collection (through `fs-lib-appstream` 0.1) into `Offer`s; does not write. `read` takes the `Vouched`, refuses other bytes and names what it left out; a version is carried as written (`26.11_6`). `claims` reads serial and expiry from the root start tag only, with a size limit.
 - An `Offer` carries what the file says: texts in every language (refused ones are named), every release, numbered versions newest first (any other list stays in the order of the file and is named), screenshots, media types, installed size; a component without a release is an offer; of a repeated custom key the first value counts.
 - Two files for one target in one release: that target is refused and named, in that release and every release behind it (unchecked order: in all of them), instead of the first file being taken silently; the other targets stay.
@@ -14,6 +15,7 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### Deutsch
 
+- Vertrag: fs-kernel-interfaces 14ae29a3 (0.6.0). Nur der Pin, kein Code geaendert.
 - Erste Fassung: `AppStreamCollection`, das `Exchange`-Objekt `appstream-collection` der Art `software`. Liest eine AppStream-Sammlung (über `fs-lib-appstream` 0.1) in `Offer`s; schreibt nicht. `read` verlangt das `Vouched`, weist andere Bytes ab und nennt, was ausgelassen wurde; eine Version wird so getragen, wie sie geschrieben steht (`26.11_6`). `claims` liest Seriennummer und Ablauf nur aus dem Wurzel-Starttag, mit Größengrenze.
 - Ein `Offer` trägt, was die Datei sagt: Texte in jeder Sprache (abgewiesene werden genannt), jedes release, nummerierte Versionen neueste zuerst (jede andere Liste bleibt in der Reihenfolge der Datei und wird genannt), screenshots, Medientypen, installierte Größe; eine Komponente ohne release ist ein Angebot; von einem wiederholten custom-Schlüssel zählt der erste Wert.
 - Zwei Dateien für ein Ziel in einem release: dieses Ziel wird abgelehnt und genannt, in diesem release und in jedem dahinter (ungeprüfte Reihenfolge: in allen), statt still die erste Datei zu nehmen; die anderen Ziele bleiben.
