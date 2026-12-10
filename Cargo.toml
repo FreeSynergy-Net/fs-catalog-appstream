@@ -10,7 +10,7 @@ authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-catalog-appstream"
 rust-version = "1.89"
 
-# The contract crates, pinned to main of fs-kernel-interfaces (all at the same rev: one copy of each in the graph).
+# The contract crates, from the registry (all at the same version: one copy of each in the graph).
 [workspace.dependencies]
-fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "c4c42e609aed96142cb6339a238d893b0fa8d57b" }
-fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "c4c42e609aed96142cb6339a238d893b0fa8d57b" }
+fs-kernel-catalogs = { version = "0.6.10", registry = "freesynergy" }
+fs-kernel-signing = { version = "0.6.10", registry = "freesynergy" }
