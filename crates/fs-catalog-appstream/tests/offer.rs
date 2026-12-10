@@ -5,7 +5,7 @@ mod common;
 use common::{offers, read};
 use fs_catalog_appstream::AppStreamCollection;
 use fs_kernel_catalogs::{Entry, Line, Reading};
-use fs_types::{BasicValue, Language};
+use fs_types::{BasicValue, Language, LanguageChain, Used};
 
 fn reading(components: &str) -> Reading {
     let xml = format!("<components fs-serial=\"1\">{components}</components>");
@@ -18,7 +18,20 @@ fn reasons(reading: &Reading) -> Vec<&str> {
 
 fn picked(line: &Line, wanted: &[&str]) -> Option<String> {
     let wanted: Vec<Language> = wanted.iter().map(|w| Language::parse(w).unwrap()).collect();
-    line.pick(&wanted).map(BasicValue::canonical)
+    if wanted.is_empty() {
+        return line.untagged().map(BasicValue::canonical);
+    }
+    // Only a language the person asked for, else the untagged text: a fall back to some other language is no answer here.
+    let shown = line.show(&LanguageChain::new(wanted.clone()));
+    let answered = match shown.used() {
+        Used::Fallback(fallback) => wanted.contains(fallback.used()),
+        Used::Missing => false,
+        Used::Exact(_) | Used::Untagged => true,
+    };
+    shown
+        .value()
+        .filter(|_| answered)
+        .map(|text| text.canonical())
 }
 
 #[test]
@@ -127,7 +140,7 @@ fn releases_pictures_provides_and_sizes_are_carried_as_written() {
     assert!(full.releases[0].development);
     assert!(!full.releases[0].notes.is_empty());
     assert_eq!(full.releases[0].artifacts[0].installed_size, Some(30));
-    let description = full.description.pick(&[]).unwrap().canonical();
+    let description = full.description.untagged().unwrap().canonical();
     assert_eq!(description, "One Two");
     let shot = &full.screenshots[0];
     assert_eq!(shot.url, "https://example.org/big.png");
