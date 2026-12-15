@@ -6,7 +6,8 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ### English
 
-- Breaking (pre-V1 working version, only lightly tested, may change): ported to the 0.7.0 contracts (`fs-kernel-catalogs`, `fs-kernel-signing` from the registry). No 0.6 compatibility layer. Only a test changed: the conformance `Report` has accessors now (`failures()`, `checked()`), and the test also asks `is_complete()`, so a skipped or unverifiable rule fails it. rust-version 1.95.
+- Working version, only lightly tested, may change (pre-V1).
+- Breaking: ported to the 0.7.0 contracts (`fs-kernel-catalogs`, `fs-kernel-signing` from the registry). No 0.6 compatibility layer. Only a test changed: the conformance `Report` has accessors now (`failures()`, `checked()`), and the test also asks `is_complete()`, so a skipped or unverifiable rule fails it. rust-version 1.95.
 - Written with the help of Claude (Anthropic).
 
 ### Deutsch
