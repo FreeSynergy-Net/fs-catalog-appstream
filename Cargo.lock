@@ -9,6 +9,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
+name = "async-trait"
+version = "0.1.92"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -143,7 +154,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "fs-catalog-appstream"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fs-kernel-catalogs",
  "fs-kernel-signing",
@@ -156,10 +167,11 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-catalogs"
-version = "0.6.10"
+version = "0.7.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "64029b76b3da96b6063bd11ad49e35ea63aabbcb19287daad060dbb5885aca7b"
+checksum = "faa5abe88642ec141b7b45b2ee839e8a340608d45e9dce968b05dbb3c20fc0ec"
 dependencies = [
+ "fs-kernel-fixture-kit",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-kernel-signing",
@@ -167,27 +179,38 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-kernel-formats"
-version = "0.6.10"
+name = "fs-kernel-fixture-kit"
+version = "0.7.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "aaca32d0411edf232594edf1a72c49f93e05066abeb97f67f5d6ad87e23d31e4"
+checksum = "faef89643fe2b7dd2e09294dcf7467c271610abe1cc92d85f84edac94173b6f9"
+dependencies = [
+ "async-trait",
+]
+
+[[package]]
+name = "fs-kernel-formats"
+version = "0.7.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "856bf7f2718eff63866472de43a73d887de9e02125f1abaac044ce04e2599aff"
 dependencies = [
  "fs-kernel-registry",
+ "fs-types",
 ]
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.10"
+version = "0.7.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "034474da7bf969efee4f1db51bf84919fee4e69ffc51a1f3177b86e3cf216c10"
+checksum = "06b59e23ee7853a55864cc5e0604ee07199bcd4d73dc89a2266eec9a35094b76"
 
 [[package]]
 name = "fs-kernel-signing"
-version = "0.6.10"
+version = "0.7.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "19ac18b17319ddc39e1e4d3e00be66e3742848729e753def89fd4c493fc65056"
+checksum = "ecbda59e1b341a543e4c10e7e91ab7e0cc8fdf6fb76c59cb4fe862744b7ee7f8"
 dependencies = [
  "fs-kernel-registry",
+ "fs-types",
 ]
 
 [[package]]

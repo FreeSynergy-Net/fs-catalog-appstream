@@ -2,6 +2,18 @@
 
 Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## 0.2.0
+
+### English
+
+- Breaking (pre-V1 working version, only lightly tested, may change): ported to the 0.7.0 contracts (`fs-kernel-catalogs`, `fs-kernel-signing` from the registry). No 0.6 compatibility layer. Only a test changed: the conformance `Report` has accessors now (`failures()`, `checked()`), and the test also asks `is_complete()`, so a skipped or unverifiable rule fails it. rust-version 1.95.
+- Written with the help of Claude (Anthropic).
+
+### Deutsch
+
+- Bricht (Arbeitsstand vor V1, nur leicht getestet): auf die 0.7.0-Verträge umgestellt, keine 0.6-Kompatibilitätsschicht. Nur ein Test geändert. rust-version 1.95.
+- Mit Hilfe von Claude (Anthropic) geschrieben.
+
 ## 0.1.0
 
 ### English

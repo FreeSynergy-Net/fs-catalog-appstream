@@ -18,8 +18,12 @@ fn passes_the_shared_conformance_rules() {
         other: digest(b"another file"),
     };
     let report = run_exchange(&AppStreamCollection::new(), &sample);
-    assert!(report.failures.is_empty(), "{:?}", report.failures);
-    assert_eq!(report.checked, 3);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
+    assert_eq!(report.checked(), 3);
+    assert!(
+        report.is_complete(),
+        "skipped or unverifiable rules: {report:?}"
+    );
 }
 
 #[test]
