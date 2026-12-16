@@ -2,6 +2,13 @@
 
 Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## Unreleased
+
+### English
+
+- `<requires><id>` now fills `Offer::requires`, the field of the contract the install flow reads. The property `requires/id` stays as before. A requirement on the component itself is now one that cannot be carried: the entry has no file.
+- AI help: written with Claude (Sonnet 5.5).
+
 ## 0.2.0
 
 ### English

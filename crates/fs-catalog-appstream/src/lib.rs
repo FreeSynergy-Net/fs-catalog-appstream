@@ -11,7 +11,8 @@
 //! # What is carried
 //! Title, summary, description, release notes and captions in every language of the file, each through the checked
 //! types of `fs-types`; every release (newest first, see `order.rs`) with its artifacts; screenshots,
-//! media types, download and installed size; `<requires><id>` as the property `requires/id` (see `requires.rs`). A
+//! media types, download and installed size; `<requires><id>` as `Offer::requires` and as the property `requires/id`
+//! (see `requires.rs`). A
 //! component without a release is an offer.
 //!
 //! # What is left out
