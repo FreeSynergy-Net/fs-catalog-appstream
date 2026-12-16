@@ -4,8 +4,12 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ## Unreleased
 
+## 0.3.0
+
 ### English
 
+- Working version, only lightly tested, may change (pre-V1).
+- Changed (behaviour): `Offer::requires` is now filled; an offer that requires itself loses its files.
 - `<requires><id>` now fills `Offer::requires`, the field of the contract the install flow reads. The property `requires/id` stays as before. A requirement on the component itself is now one that cannot be carried: the entry has no file.
 - AI help: written with Claude (Sonnet 5.5).
 
