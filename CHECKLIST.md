@@ -24,3 +24,4 @@ What is left to complete THIS repo (see the central checklist for items that cha
 - [ ] 21.12. Titles and summaries only in the untranslated text · descriptions exist only as English and German; consumers must ask with wanted languages ending in English, else the text is empty (decision needed)
 - [ ] 21.12. Version 26.11_6 of the server cannot be held by the contract version type · the server's version becomes 0.0.0 without artifacts, so a server cannot be installed through the offer until decided (decision needed)
 - [ ] 21.12. The `fs:fields` / `fs:uses` value syntax (one key per kind or module) is written in the catalog standard notes once the generator emits it in the public catalog
+- [ ] 21.12. Release tag annotated v0.2.0 needed · An annotated tag v0.2.0 must be cut for the registry index.
