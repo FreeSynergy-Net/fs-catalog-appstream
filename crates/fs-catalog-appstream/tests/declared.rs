@@ -58,3 +58,14 @@ fn one_bad_item_drops_the_whole_declared_part_and_is_reported() {
             .any(|s| s.reason.contains("fs:fields"))
     );
 }
+
+#[test]
+fn a_repeated_key_or_a_bad_field_name_drops_the_whole_part() {
+    let twice =
+        value("fs:fields.Mail", "address:text") + &value("fs:fields.Mail", "password:secret");
+    let first = reading(&twice);
+    assert_eq!(offers(&first.entries)[0].declared.kinds.len(), 0);
+    let bad_name = value("fs:fields.Mail", "Bad-Name:secret");
+    let second = reading(&bad_name);
+    assert_eq!(offers(&second.entries)[0].declared.kinds.len(), 0);
+}

@@ -9,7 +9,7 @@
 use fs_kernel_catalogs::Skipped;
 use fs_kernel_catalogs::software::{Declared, DeclaredKind, Uses};
 use fs_lib_appstream::Component;
-use fs_types::{BasicType, CheckedName, FieldDescription, KindName, ProviderName};
+use fs_types::{BasicType, CheckedName, FieldDescription, KindName, PartName, ProviderName};
 
 use crate::offer::skipped;
 
@@ -38,7 +38,7 @@ fn fields(id: &str, list: &str, left_out: &mut Vec<Skipped>) -> Vec<FieldDescrip
     for item in list.split(',').map(str::trim).filter(|i| !i.is_empty()) {
         let parsed = item
             .split_once(':')
-            .filter(|(name, _)| !name.is_empty())
+            .filter(|(name, _)| PartName::parse(name).is_ok())
             .and_then(|(name, word)| BasicType::from_word(word).map(|basic| (name, basic)));
         match parsed {
             Some((name, basic)) => out.push(FieldDescription::new(name, basic)),
@@ -56,8 +56,14 @@ pub(crate) fn declared(component: &Component, left_out: &mut Vec<Skipped>) -> De
     let id = component.id.as_str();
     let before = left_out.len();
     let mut out = Declared::default();
+    let mut seen = std::collections::BTreeSet::new();
     for (key, value) in &component.custom.values {
-        if let Some(kind) = key.strip_prefix(FIELDS) {
+        if (key.starts_with(FIELDS) || key.starts_with(USES)) && !seen.insert(key.as_str()) {
+            left_out.push(skipped(
+                Some(id),
+                &format!("a repeated key, nothing of this entry is declared: {key:?}"),
+            ));
+        } else if let Some(kind) = key.strip_prefix(FIELDS) {
             match KindName::parse(kind) {
                 Ok(kind) => out
                     .kinds
