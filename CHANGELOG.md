@@ -4,6 +4,8 @@ Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set b
 
 ## Unreleased
 
+- Working version, only lightly tested, may change. Additive (AI-written, Claude Sonnet 5.5, c3; vault-facts step 2): the `fs:fields.<KindName>` (`name:basic,...`) and `fs:uses.<module>` (`Kind,Kind`) custom values fill `Offer::declared` (fs-kernel-catalogs 0.7.12); one item that does not parse drops the whole declared part of that entry and is reported; a component without them declares nothing ("not declared"). Needs fs-kernel-catalogs >= 0.7.12 and fs-types >= 0.1.15.
+
 ## 0.3.0
 
 ### English

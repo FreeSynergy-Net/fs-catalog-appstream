@@ -29,6 +29,7 @@
 mod artifact;
 mod claims;
 mod collection;
+mod declared;
 mod offer;
 mod order;
 mod properties;

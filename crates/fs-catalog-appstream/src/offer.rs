@@ -4,7 +4,7 @@ use fs_kernel_catalogs::Skipped;
 use fs_kernel_catalogs::software::{Offer, PackageName};
 use fs_lib_appstream::{Component, flat_text};
 
-use crate::{order, properties, release, requires, screenshot, several, texts};
+use crate::{declared, order, properties, release, requires, screenshot, several, texts};
 
 pub(crate) fn skipped(what: Option<&str>, reason: &str) -> Skipped {
     Skipped {
@@ -58,5 +58,6 @@ pub(crate) fn offer(component: &Component, left_out: &mut Vec<Skipped>) -> Optio
     }
     out.properties = properties::properties(component, left_out);
     requires::carry(component, &mut out, left_out);
+    out.declared = declared::declared(component, left_out);
     Some(out)
 }

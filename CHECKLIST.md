@@ -23,3 +23,4 @@ What is left to complete THIS repo (see the central checklist for items that cha
 - [ ] 21.12. Skipped components and reader warnings cannot be reported · the exchange trait has no channel for skipped components, artifacts or library warnings; they are dropped; decide before the store uses them (contract frozen) (decision needed)
 - [ ] 21.12. Titles and summaries only in the untranslated text · descriptions exist only as English and German; consumers must ask with wanted languages ending in English, else the text is empty (decision needed)
 - [ ] 21.12. Version 26.11_6 of the server cannot be held by the contract version type · the server's version becomes 0.0.0 without artifacts, so a server cannot be installed through the offer until decided (decision needed)
+- [ ] 21.12. The `fs:fields` / `fs:uses` value syntax (one key per kind or module) is written in the catalog standard notes once the generator emits it in the public catalog
