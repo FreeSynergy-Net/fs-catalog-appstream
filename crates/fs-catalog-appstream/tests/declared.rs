@@ -5,7 +5,7 @@ mod common;
 use common::{offers, read};
 use fs_catalog_appstream::AppStreamCollection;
 use fs_kernel_catalogs::Reading;
-use fs_types::{BasicType, CheckedName, ProviderName};
+use fs_kernel_types::{BasicType, CheckedName, ProviderName};
 
 fn reading(custom: &str) -> Reading {
     let xml = format!(

@@ -5,7 +5,7 @@ mod common;
 use common::{offers, read};
 use fs_catalog_appstream::AppStreamCollection;
 use fs_kernel_catalogs::{Entry, Line, Reading};
-use fs_types::{BasicValue, Language, LanguageChain, Used};
+use fs_kernel_types::{BasicValue, Language, LanguageChain, Used};
 
 fn reading(components: &str) -> Reading {
     let xml = format!("<components fs-serial=\"1\">{components}</components>");

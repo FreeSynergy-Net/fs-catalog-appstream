@@ -2,8 +2,8 @@
 //! through the checked type of `fs-types`. A refused one is left out and named; the others stay.
 
 use fs_kernel_catalogs::{Skipped, Translated};
+use fs_kernel_types::{BasicValue, Language, TypeProblem};
 use fs_lib_appstream::Translated as Written;
-use fs_types::{BasicValue, Language, TypeProblem};
 
 use crate::offer::skipped;
 

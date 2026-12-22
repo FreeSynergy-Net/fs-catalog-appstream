@@ -8,8 +8,8 @@
 
 use fs_kernel_catalogs::Skipped;
 use fs_kernel_catalogs::software::{Declared, DeclaredKind, Uses};
+use fs_kernel_types::{BasicType, CheckedName, FieldDescription, KindName, PartName, ProviderName};
 use fs_lib_appstream::Component;
-use fs_types::{BasicType, CheckedName, FieldDescription, KindName, PartName, ProviderName};
 
 use crate::offer::skipped;
 

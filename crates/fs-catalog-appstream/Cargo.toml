@@ -13,8 +13,8 @@ publish = ["freesynergy"]
 fs-kernel-catalogs.workspace = true
 fs-kernel-signing.workspace = true
 fs-lib-appstream = { version = "0.1", registry = "freesynergy" }
-# The checked text and language types of the contract. Same pin as fs-kernel-catalogs.
-fs-types = { version = "0.1", registry = "freesynergy" }
+# The checked text and language types of the contract. Same line as fs-kernel-catalogs.
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # Only to find the end of the root start tag in `claims` (fs-lib-appstream 0.1 can only parse whole files).
 quick-xml = "0.42"
 # Compares numbered versions (see `order.rs`: only where its rule and the one of AppStream agree).
