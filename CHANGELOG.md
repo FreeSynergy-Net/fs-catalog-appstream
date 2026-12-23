@@ -2,7 +2,7 @@
 
 Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
-## Unreleased
+## 0.4.0
 
 - Changed (breaking, pre-V1 working version, only lightly tested, may change): the contract crates are the 0.8 family (fs-kernel-catalogs and fs-kernel-signing 0.8.6) and the types crate is fs-kernel-types 0.2.5 (the retired name fs-types is gone; paths fs_kernel_types).
 
