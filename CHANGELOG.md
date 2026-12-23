@@ -2,6 +2,10 @@
 
 Version = tag (number scheme 0.N.x: appending = x, a break = N). No tag is set by the work branch.
 
+## 0.5.0
+
+- Changed (breaking, pre-V1 working version, only lightly tested, may change): the minimums are raised to the 0.9 contract line (fs-kernel-catalogs 0.9.0, fs-kernel-signing 0.8.7, fs-kernel-types 0.2.6), so the registry copy of this crate no longer drags the 0.8 contracts into a graph. AI-assisted by Claude Sonnet 5.5.
+
 ## 0.4.0
 
 - Changed (breaking, pre-V1 working version, only lightly tested, may change): the contract crates are the 0.8 family (fs-kernel-catalogs and fs-kernel-signing 0.8.6) and the types crate is fs-kernel-types 0.2.5 (the retired name fs-types is gone; paths fs_kernel_types).
