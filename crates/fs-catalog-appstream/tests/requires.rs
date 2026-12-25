@@ -4,8 +4,9 @@ mod common;
 
 use common::{offers, read};
 use fs_catalog_appstream::AppStreamCollection;
-use fs_kernel_catalogs::software::{Compare, PackageName, Release, Requirement};
+use fs_kernel_catalogs::software::{Compare, Release, Requirement};
 use fs_kernel_catalogs::{Entry, Reading};
+use fs_kernel_os::PackageName;
 
 const HASH: &str = "fadef4b08f16a056e2eac74ceae26baa04ed7f197a5dc6b8f52cbeca844d2fe7";
 

@@ -29,3 +29,8 @@ What is left to complete THIS repo (see the central checklist for items that cha
 
 ### Scaffold and blueprint (2)
 - [ ] Add the `appstream` VersionOrder object in fs-catalog-appstream; keep the file order, since AppStream's `as_vercmp` differs from the rpm rule.
+
+## Kernel wave (25.12.2026)
+
+- [ ] Standing check: does this crate still mix concerns, should it split or merge? Measured on the kernel-wave head: src 861 lines in 13 files (largest collection.rs 130, artifact.rs 97, declared.rs 91, requires.rs 86), tests 755 lines in 7 files (largest several.rs 181). One concern: read the AppStream collection into the software catalog's `Exchange` (claims, offer, releases, artifacts, requirements, declared parts, screenshots, texts). Dependents: fs-module-catalog (fs-catalog-service, normal dependency); fs-module-packages dropped its dev dependency on the kernel-wave head (its catalog_link fake builds the offer directly). Verdict now: keep as one crate, no split, no merge; the later SignedDirectory reader (paper catalog-format-directory) is a separate concern and gets its own crate or module, not this one.
+- [ ] Lock not regenerated: the head raises the minimums but keeps the 0.5.0 `Cargo.lock`; the builds ran against the local patch table. The release step makes the lock from the registry once catalogs 0.10.0, signing 0.9.0 and fs-kernel-os 0.10.0 are indexed.

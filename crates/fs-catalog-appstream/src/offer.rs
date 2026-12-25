@@ -1,7 +1,8 @@
 //! Pattern: Adapter – one `AppStream` component into one `Offer`.
 
 use fs_kernel_catalogs::Skipped;
-use fs_kernel_catalogs::software::{Offer, PackageName};
+use fs_kernel_catalogs::software::Offer;
+use fs_kernel_os::PackageName;
 use fs_lib_appstream::{Component, flat_text};
 
 use crate::{declared, order, properties, release, requires, screenshot, several, texts};

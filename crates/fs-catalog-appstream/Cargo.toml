@@ -12,6 +12,7 @@ publish = ["freesynergy"]
 [dependencies]
 fs-kernel-catalogs.workspace = true
 fs-kernel-signing.workspace = true
+fs-kernel-os.workspace = true
 fs-lib-appstream = { version = "0.1", registry = "freesynergy" }
 # The checked text and language types of the contract. Same line as fs-kernel-catalogs.
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }

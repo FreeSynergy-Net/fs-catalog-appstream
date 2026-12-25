@@ -9,7 +9,8 @@
 //! `modalias` ...) are not carried.
 
 use fs_kernel_catalogs::Skipped;
-use fs_kernel_catalogs::software::{self, Offer, PackageName, Release, Requirement};
+use fs_kernel_catalogs::software::{self, Offer, Release, Requirement};
+use fs_kernel_os::PackageName;
 use fs_lib_appstream::{Compare, Component, RelationItem, RelationKind};
 
 use crate::offer::skipped;

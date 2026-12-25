@@ -1,7 +1,8 @@
 //! Pattern: Adapter – one `<release>` into one `Released` of the contract, with its usable artifacts.
 
 use fs_kernel_catalogs::Skipped;
-use fs_kernel_catalogs::software::{PackageName, Release, Released};
+use fs_kernel_catalogs::software::{Release, Released};
+use fs_kernel_os::PackageName;
 use fs_lib_appstream::{Component, Release as Written, flat_text};
 
 use crate::offer::skipped;

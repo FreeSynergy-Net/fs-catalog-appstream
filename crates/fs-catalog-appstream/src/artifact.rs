@@ -2,9 +2,10 @@
 //! packager part of the target; no format is known here, so a new one needs no change.
 
 use fs_kernel_catalogs::software::{
-    Arch, Artifact, Cell, DestinationId, Mirror, MirrorState, PackageName, PackagerId, Release,
-    SignatureRef, TargetId, ToolchainId,
+    Arch, Artifact, Cell, DestinationId, Mirror, MirrorState, PackagerId, Release, SignatureRef,
+    TargetId, ToolchainId,
 };
+use fs_kernel_os::PackageName;
 use fs_kernel_signing::{Digest, SignatureKind};
 use fs_lib_appstream::{Artifact as Written, Custom};
 
